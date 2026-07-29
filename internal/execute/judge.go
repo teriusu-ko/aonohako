@@ -432,6 +432,7 @@ func sandboxCommandBase(command []string, workspaceRoots ...string) string {
 		"/usr/bin",
 		"/usr/lib/R",
 		"/usr/lib/erlang",
+		"/usr/lib/jvm",
 		"/usr/local/bin",
 		"/usr/local/cargo/bin",
 		"/usr/local/go/bin",
