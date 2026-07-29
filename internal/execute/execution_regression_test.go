@@ -70,6 +70,25 @@ func TestSandboxCommandBaseRecognizesSystemRRuntime(t *testing.T) {
 	}
 }
 
+func TestSandboxCommandBaseRecognizesSystemJVMRuntime(t *testing.T) {
+	// Debian default-jdk installs the real java binary under /usr/lib/jvm and
+	// exposes it via the /usr/bin/java alternatives symlink, so EvalSymlinks
+	// resolves it into /usr/lib/jvm. If that root is not trusted the command
+	// base collapses to "" and the JVM silently loses its address-space-limit
+	// exemption (sandbox_exec.go: disableAddressSpaceLimit checks
+	// runtimeBase == "java"), producing spurious MLE on submissions whose real
+	// RSS is far below the limit. Keep /usr/lib/jvm recognized as "java".
+	for _, exe := range []string{
+		"/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+		"/usr/lib/jvm/java-17-openjdk-amd64/bin/java",
+	} {
+		command := []string{exe, "-jar", "Main.jar"}
+		if got := sandboxCommandBase(command, "/work/run-1"); got != "java" {
+			t.Fatalf("sandboxCommandBase(%q) = %q, want trusted JVM runtime \"java\"", exe, got)
+		}
+	}
+}
+
 func TestRunBlocksForkForSubmittedTrustedRuntimeName(t *testing.T) {
 	requireSandboxSupport(t)
 
